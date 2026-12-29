@@ -1,0 +1,49 @@
+# terraform-newrelic-modules
+
+Terraform modules for New Relic alerting.
+
+| Module | Purpose |
+| --- | --- |
+| `alert_policy` | Alert policy |
+| `alert_condition` | NRQL condition, static or baseline |
+| `workflow` | Routes issues to notification channels |
+| `msteams_notify_channel` | Microsoft Teams destination and channel |
+| `ec2_alerts/ubuntu`, `ec2_alerts/w19` | CPU, memory, disk and host not reporting |
+| `rds_alerts` | CPU, free storage, freeable memory, connections |
+| `ebs_alerts` | Burst balance and queue length |
+
+## Requirements
+
+- Terraform 1.5 or later
+- New Relic provider 3.61 or later, configured in the root module with `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` and `NEW_RELIC_REGION`
+- `ec2_alerts`: the New Relic infrastructure agent on each host
+- `rds_alerts`, `ebs_alerts`: CloudWatch Metric Streams. New Relic does not support alerting on `aws.*` metric names from API polling.
+
+## Usage
+
+See `examples/complete`. Each preset alert takes the same settings:
+
+```hcl
+cpu    = { critical = 95, warning = 85, duration = 600 }
+memory = { enabled = false }
+```
+
+Use `filter` to narrow what a preset covers:
+
+```hcl
+filter = "hostname LIKE 'web%'"
+```
+
+Teams channels can belong to only one workflow. To send several workflows to the same team, reuse `destination_id` and create a channel for each.
+
+## Importing existing resources
+
+See `examples/import`. Match the module inputs to the existing settings until `terraform plan` shows no changes.
+
+## Tests
+
+```sh
+terraform init && terraform test
+```
+
+Tests use a mock provider and need Terraform 1.7 or later.
