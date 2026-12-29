@@ -21,7 +21,7 @@ Terraform modules for New Relic alerting.
 
 ## Usage
 
-See `examples/complete`. Each preset alert takes the same settings:
+See `examples/complete`, or `examples/demo` for every preset alert with all of its settings. Each preset alert takes the same settings:
 
 ```hcl
 cpu    = { critical = 95, warning = 85, duration = 600 }
