@@ -16,6 +16,8 @@ resource "newrelic_notification_destination" "this" {
   }
 
   lifecycle {
+    create_before_destroy = true
+
     precondition {
       condition     = var.security_code != null
       error_message = "Set either security_code or destination_id."
@@ -46,5 +48,9 @@ resource "newrelic_notification_channel" "this" {
       key   = "customDetails"
       value = property.value
     }
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }

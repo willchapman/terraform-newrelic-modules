@@ -29,10 +29,11 @@ run "condition_static" {
   command = plan
   module { source = "./modules/new_relic/alert_condition" }
   variables {
-    policy_id = "1"
-    name      = "c"
-    query     = "SELECT count(*) FROM Log"
-    critical  = { threshold = 5 }
+    policy_id      = "1"
+    name           = "c"
+    query          = "SELECT count(*) FROM Log"
+    critical       = { threshold = 5 }
+    title_template = "{{conditionName}}: {{tags.hostname}}"
   }
 
   assert {
@@ -46,6 +47,10 @@ run "condition_static" {
   assert {
     condition     = newrelic_nrql_alert_condition.this.aggregation_delay == "120"
     error_message = "event_flow should set the delay."
+  }
+  assert {
+    condition     = newrelic_nrql_alert_condition.this.title_template == "{{conditionName}}: {{tags.hostname}}"
+    error_message = "Title template not set."
   }
 }
 
@@ -182,4 +187,53 @@ run "teams_requires_code_or_destination" {
     channel_id = "chan"
   }
   expect_failures = [newrelic_notification_destination.this]
+}
+
+run "email_new_destination" {
+  command = apply
+  module { source = "./modules/new_relic/email_notify_channel" }
+  variables {
+    name   = "e"
+    emails = ["a@example.com", "b@example.com"]
+  }
+
+  assert {
+    condition     = one(newrelic_notification_destination.this[0].property).value == "a@example.com,b@example.com"
+    error_message = "Addresses should be joined."
+  }
+  assert {
+    condition     = newrelic_notification_channel.this.destination_id == newrelic_notification_destination.this[0].id
+    error_message = "Channel should use the created destination."
+  }
+}
+
+run "email_existing_destination" {
+  command = plan
+  module { source = "./modules/new_relic/email_notify_channel" }
+  variables {
+    name           = "e"
+    destination_id = "existing"
+  }
+
+  assert {
+    condition     = length(newrelic_notification_destination.this) == 0 && newrelic_notification_channel.this.destination_id == "existing"
+    error_message = "Existing destination should be reused."
+  }
+}
+
+run "email_requires_address_or_destination" {
+  command = plan
+  module { source = "./modules/new_relic/email_notify_channel" }
+  variables { name = "e" }
+  expect_failures = [newrelic_notification_channel.this]
+}
+
+run "email_rejects_bad_address" {
+  command = plan
+  module { source = "./modules/new_relic/email_notify_channel" }
+  variables {
+    name   = "e"
+    emails = ["a@example.com,b@example.com"]
+  }
+  expect_failures = [var.emails]
 }
