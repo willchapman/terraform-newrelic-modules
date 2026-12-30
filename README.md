@@ -17,6 +17,8 @@ Terraform modules for New Relic alerting.
 
 - Terraform 1.5 or later
 - New Relic provider 3.61 or later, configured in the root module with `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` and `NEW_RELIC_REGION`
+- FedRAMP accounts: set `NEW_RELIC_REGION=GOV`, which needs provider 3.97 or later
+- Behind a proxy: set `HTTPS_PROXY`. If the proxy inspects TLS, also set `NEW_RELIC_API_CACERT` for the provider and `SSL_CERT_FILE` for the import tool, each to the path of the CA bundle
 - `ec2_alerts`: the New Relic infrastructure agent on each host
 - `rds_alerts`, `ebs_alerts`: CloudWatch Metric Streams. New Relic does not support alerting on `aws.*` metric names from API polling.
 

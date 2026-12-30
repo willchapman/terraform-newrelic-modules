@@ -1,4 +1,5 @@
-import copy, pathlib, sys, unittest
+import copy, os, pathlib, sys, unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "tools"))
@@ -91,6 +92,15 @@ class GenerateImports(unittest.TestCase):
         keep, shared = g.select_workflows([WORKFLOW], {"1"})
         self.assertEqual((keep, len(shared)), ([], 1))
         self.assertEqual(g.select_workflows([WORKFLOW], {"5"}), ([], []))
+
+    def test_regions(self):
+        for region, host in (("GOV", "gov-api.newrelic.com"), ("us", "api.newrelic.com")):
+            with mock.patch.dict(os.environ, NEW_RELIC_REGION=region, NEW_RELIC_API_KEY="k"), \
+                    mock.patch("urllib.request.urlopen", side_effect=RuntimeError) as call:
+                self.assertRaises(RuntimeError, g.gql, "q")
+                self.assertEqual(call.call_args.args[0].host, host)
+        with mock.patch.dict(os.environ, NEW_RELIC_REGION="MARS"):
+            self.assertRaises(SystemExit, g.gql, "q")
 
 
 if __name__ == "__main__":

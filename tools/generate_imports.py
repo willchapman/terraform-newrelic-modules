@@ -6,7 +6,7 @@ Needs NEW_RELIC_API_KEY (user key) and NEW_RELIC_ACCOUNT_ID.
 """
 import argparse, fnmatch, json, os, pathlib, re, sys, urllib.request
 
-HOSTS = {"US": "api.newrelic.com", "EU": "api.eu.newrelic.com", "JP": "api.jp.newrelic.com"}
+HOSTS = {"US": "api.newrelic.com", "EU": "api.eu.newrelic.com", "JP": "api.jp.newrelic.com", "GOV": "gov-api.newrelic.com"}
 CONDITION_DEFAULTS = {
     "type": "static", "enabled": True, "violation_time_limit_seconds": 259200, "aggregation_window": 60,
     "aggregation_method": "event_flow", "aggregation_delay": 120, "aggregation_timer": 60, "fill_option": "none",
@@ -31,7 +31,10 @@ class Raw(str):
 
 
 def gql(query, **variables):
-    host = HOSTS[os.environ.get("NEW_RELIC_REGION", "US").upper()]
+    region = os.environ.get("NEW_RELIC_REGION", "US").upper()
+    if region not in HOSTS:
+        sys.exit(f"NEW_RELIC_REGION must be one of {', '.join(HOSTS)}.")
+    host = HOSTS[region]
     req = urllib.request.Request(f"https://{host}/graphql", json.dumps({"query": query, "variables": variables}).encode(),
                                  {"API-Key": os.environ["NEW_RELIC_API_KEY"], "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
