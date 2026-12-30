@@ -61,3 +61,20 @@ module "ebs" {
   burst_balance = { enabled = true, critical = 20, warning = 40, duration = 900 }
   queue_length  = { enabled = true, critical = 10, warning = 5, duration = 900 }
 }
+
+module "email" {
+  source = "../../modules/new_relic/email_notify_channel"
+  count  = length(var.notify_emails) > 0 ? 1 : 0
+
+  name   = "${var.policy_name} email"
+  emails = var.notify_emails
+}
+
+module "workflow" {
+  source = "../../modules/new_relic/workflow"
+  count  = length(var.notify_emails) > 0 ? 1 : 0
+
+  name        = var.policy_name
+  policy_ids  = [module.policy.id]
+  channel_ids = [module.email[0].channel_id]
+}

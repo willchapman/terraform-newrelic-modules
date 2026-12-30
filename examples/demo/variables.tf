@@ -38,3 +38,9 @@ variable "enable_ebs" {
   type        = bool
   default     = false
 }
+
+variable "notify_emails" {
+  description = "Addresses to notify. Empty creates no notifications."
+  type        = list(string)
+  default     = []
+}

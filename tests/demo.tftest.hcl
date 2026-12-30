@@ -32,3 +32,14 @@ run "everything" {
     error_message = "Expected 14 alerts."
   }
 }
+
+run "email_notifications" {
+  command = apply
+  module { source = "./examples/demo" }
+  variables { notify_emails = ["a@example.com"] }
+
+  assert {
+    condition     = length(module.workflow) == 1 && length(module.email) == 1
+    error_message = "An address should create the email channel and workflow."
+  }
+}

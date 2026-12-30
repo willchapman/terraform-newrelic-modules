@@ -55,10 +55,17 @@ module "teams" {
   channel_id    = var.teams_channel_id
 }
 
+module "email" {
+  source = "../../modules/new_relic/email_notify_channel"
+
+  name   = "infrastructure-email-${var.environment}"
+  emails = var.emails
+}
+
 module "workflow" {
   source = "../../modules/new_relic/workflow"
 
   name        = "Infrastructure - ${var.environment}"
   policy_ids  = [module.policy.id]
-  channel_ids = [module.teams.channel_id]
+  channel_ids = [module.teams.channel_id, module.email.channel_id]
 }

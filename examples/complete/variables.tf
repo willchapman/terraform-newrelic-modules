@@ -20,3 +20,7 @@ variable "teams_team_id" {
 variable "teams_channel_id" {
   type = string
 }
+
+variable "emails" {
+  type = list(string)
+}

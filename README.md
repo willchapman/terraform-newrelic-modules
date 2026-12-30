@@ -8,6 +8,7 @@ Terraform modules for New Relic alerting.
 | `alert_condition` | NRQL condition, static or baseline |
 | `workflow` | Routes issues to notification channels |
 | `msteams_notify_channel` | Microsoft Teams destination and channel |
+| `email_notify_channel` | Email destination and channel |
 | `ec2_alerts/ubuntu`, `ec2_alerts/w19` | CPU, memory, disk and host not reporting |
 | `rds_alerts` | CPU, free storage, freeable memory, connections |
 | `ebs_alerts` | Burst balance and queue length |
@@ -21,7 +22,17 @@ Terraform modules for New Relic alerting.
 
 ## Usage
 
-See `examples/complete`, or `examples/demo` for every preset alert with all of its settings. Each preset alert takes the same settings:
+| Example | Shows |
+| --- | --- |
+| `msteams_notify` | An alert that notifies Microsoft Teams |
+| `email_notify` | An alert that notifies by email |
+| `windows_alerts`, `ubuntu_alerts` | Server alerts |
+| `rds_alerts`, `ebs_alerts` | Database and volume alerts |
+| `custom_alert` | Static and baseline alerts from any NRQL query |
+| `import` | Bringing existing resources into Terraform |
+| `complete`, `demo` | Everything together |
+
+Each preset alert takes the same settings:
 
 ```hcl
 cpu    = { critical = 95, warning = 85, duration = 600 }
@@ -34,7 +45,7 @@ Use `filter` to narrow what a preset covers:
 filter = "hostname LIKE 'web%'"
 ```
 
-Teams channels can belong to only one workflow. To send several workflows to the same team, reuse `destination_id` and create a channel for each.
+A notification channel can belong to only one workflow. To send several workflows to the same place, reuse `destination_id` and create a channel for each.
 
 ## Importing existing resources
 
