@@ -49,7 +49,21 @@ A notification channel can belong to only one workflow. To send several workflow
 
 ## Importing existing resources
 
-See `examples/import`. Match the module inputs to the existing settings until `terraform plan` shows no changes.
+`tools/generate_imports.py` reads an account and writes the Terraform and import blocks. It needs Python 3, `NEW_RELIC_API_KEY` and `NEW_RELIC_ACCOUNT_ID`, and never changes the account.
+
+```sh
+python3 tools/generate_imports.py --list .
+python3 tools/generate_imports.py team_a --policy 'Team A*'
+cd team_a && terraform fmt && terraform init && terraform plan
+```
+
+Apply only when the plan shows 0 to add, 0 to change and 0 to destroy. Anything the modules cannot represent is listed as `SKIPPED` and left out.
+
+When importing some policies at a time, workflows shared with other policies are also skipped, so that only one configuration manages each. Workflows keep their existing channel IDs. Destinations, channels and muting rules are not imported.
+
+Once imported, removing a module block or running `terraform destroy` deletes the real alert. To stop managing something without deleting it, use `terraform state rm`.
+
+To write an import by hand, see `examples/import`.
 
 ## Tests
 
@@ -57,4 +71,4 @@ See `examples/import`. Match the module inputs to the existing settings until `t
 terraform init && terraform test
 ```
 
-Tests use a mock provider and need Terraform 1.7 or later.
+Tests use a mock provider and need Terraform 1.7 or later. For the import tool, run `python3 tests/test_generate_imports.py`.

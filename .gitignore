@@ -10,3 +10,4 @@ tfplan*
 *.tfplan.json
 plan.out
 crash.log
+__pycache__/
