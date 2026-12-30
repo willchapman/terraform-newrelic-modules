@@ -117,6 +117,12 @@ variable "aggregation_timer" {
   default     = 60
 }
 
+variable "evaluation_delay" {
+  description = "Seconds to wait before evaluating a new signal."
+  type        = number
+  default     = null
+}
+
 variable "slide_by" {
   description = "Sliding window step in seconds. Must be a factor of aggregation_window."
   type        = number

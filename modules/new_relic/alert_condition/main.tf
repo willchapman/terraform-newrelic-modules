@@ -17,6 +17,7 @@ resource "newrelic_nrql_alert_condition" "this" {
   aggregation_method = var.aggregation_method
   aggregation_delay  = var.aggregation_method == "event_timer" ? null : var.aggregation_delay
   aggregation_timer  = var.aggregation_method == "event_timer" ? var.aggregation_timer : null
+  evaluation_delay   = var.evaluation_delay
   slide_by           = var.slide_by
   fill_option        = var.fill_option
   fill_value         = var.fill_option == "static" ? var.fill_value : null
