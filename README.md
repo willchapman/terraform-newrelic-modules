@@ -7,7 +7,8 @@ Terraform modules for New Relic alerting.
 | `alert_policy` | Alert policy |
 | `alert_condition` | NRQL condition, static or baseline |
 | `workflow` | Routes issues to notification channels |
-| `msteams_notify_channel` | Microsoft Teams destination and channel |
+| `msteams_notify_channel` | Microsoft Teams destination and channel, using the New Relic app for Teams |
+| `webhook_notify_channel` | Webhook destination and channel, for a Teams workflow (Power Automate) by default |
 | `email_notify_channel` | Email destination and channel |
 | `ec2_alerts/ubuntu`, `ec2_alerts/w19` | CPU, memory, disk and host not reporting |
 | `rds_alerts` | CPU, free storage, freeable memory, connections |
@@ -26,7 +27,8 @@ Terraform modules for New Relic alerting.
 
 | Example | Shows |
 | --- | --- |
-| `msteams_notify` | An alert that notifies Microsoft Teams |
+| `msteams_notify` | An alert that notifies Microsoft Teams through the New Relic app |
+| `webhook_notify` | An alert that notifies a Teams workflow (Power Automate) |
 | `email_notify` | An alert that notifies by email |
 | `windows_alerts`, `ubuntu_alerts` | Server alerts |
 | `rds_alerts`, `ebs_alerts` | Database and volume alerts |
@@ -48,6 +50,16 @@ filter = "hostname LIKE 'web%'"
 ```
 
 A notification channel can belong to only one workflow. To send several workflows to the same place, reuse `destination_id` and create a channel for each.
+
+## Webhooks
+
+`webhook_notify_channel` sends an Adaptive Card, the format a Teams workflow expects. Set `payload` to send something else:
+
+```hcl
+payload = file("${path.module}/payload.json.hbs")
+```
+
+A webhook URL is a secret and is stored in the state file. Pass it with `TF_VAR_webhook_url`, or use `destination_id` with an existing destination so that Terraform never needs it.
 
 ## Importing existing resources
 

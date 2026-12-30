@@ -1,0 +1,74 @@
+{
+  "type": "message",
+  "attachments": [
+    {
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "contentUrl": null,
+      "content": {
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.2",
+        "msteams": { "width": "full" },
+        "body": [
+          {
+            "type": "TextBlock",
+            "size": "large",
+            "weight": "bolder",
+            "text": "{{ priorityText }} priority issue is {{#if issueClosedAt}}CLOSED{{else}}{{#if issueAcknowledgedAt}}ACKNOWLEDGED{{else}}ACTIVATED{{/if}}{{/if}}"
+          },
+          {
+            "type": "TextBlock",
+            "weight": "bolder",
+            "wrap": true,
+            "text": {{ json issueTitle }}
+          },
+          {{#if accumulations.conditionDescription.[0]}}
+          {
+            "type": "TextBlock",
+            "wrap": true,
+            "text": {{ json accumulations.conditionDescription.[0] }}
+          },
+          {{/if}}
+          {{#eq "Not Available" violationChartUrl}}
+          {{else}}
+          {
+            "type": "Image",
+            "url": {{ json violationChartUrl }}
+          },
+          {{/eq}}
+          {
+            "type": "FactSet",
+            "facts": [
+              {{#each entitiesData.names}}
+              {{#lt @index 5}}
+              { "title": "Entity", "value": {{ json this }} },
+              {{/lt}}
+              {{/each}}
+              {{#if accumulations.policyName}}
+              { "title": "Policy", "value": {{ json accumulations.policyName.[0] }} },
+              {{/if}}
+              {{#if accumulations.conditionName}}
+              { "title": "Condition", "value": {{ json accumulations.conditionName.[0] }} },
+              {{/if}}
+              { "title": "Workflow", "value": {{ json workflowName }} }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "View issue",
+            "url": {{ json issuePageUrl }}
+          }
+          {{#if accumulations.runbookUrl}}
+          ,{
+            "type": "Action.OpenUrl",
+            "title": "View runbook",
+            "url": {{ json accumulations.runbookUrl.[0] }}
+          }
+          {{/if}}
+        ]
+      }
+    }
+  ]
+}

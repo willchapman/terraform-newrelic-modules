@@ -81,3 +81,16 @@ run "msteams_notify" {
     error_message = "Unexpected resources."
   }
 }
+
+run "webhook_notify" {
+  command = apply
+  module { source = "./examples/webhook_notify" }
+  variables {
+    webhook_url = "https://example.com/hook"
+  }
+
+  assert {
+    condition     = module.workflow.id != "" && module.webhook.channel_id != ""
+    error_message = "Unexpected resources."
+  }
+}

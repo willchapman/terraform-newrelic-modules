@@ -237,3 +237,61 @@ run "email_rejects_bad_address" {
   }
   expect_failures = [var.emails]
 }
+
+run "webhook_new_destination" {
+  command = apply
+  module { source = "./modules/new_relic/webhook_notify_channel" }
+  variables {
+    name        = "w"
+    webhook_url = "https://example.com:443/hooks/abc?sig=x/y"
+  }
+
+  assert {
+    condition     = one(newrelic_notification_destination.this[0].secure_url).prefix == "https://example.com:443/" && one(newrelic_notification_destination.this[0].secure_url).secure_suffix == "hooks/abc?sig=x/y"
+    error_message = "URL should be split after the host."
+  }
+  assert {
+    condition     = newrelic_notification_channel.this.destination_id == newrelic_notification_destination.this[0].id
+    error_message = "Channel should use the created destination."
+  }
+  assert {
+    condition     = strcontains(one(newrelic_notification_channel.this.property).value, "AdaptiveCard")
+    error_message = "Payload should default to the Teams card."
+  }
+}
+
+run "webhook_existing_destination" {
+  command = plan
+  module { source = "./modules/new_relic/webhook_notify_channel" }
+  variables {
+    name           = "w"
+    destination_id = "existing"
+    payload        = "{\"title\": {{ json issueTitle }}}"
+  }
+
+  assert {
+    condition     = length(newrelic_notification_destination.this) == 0 && newrelic_notification_channel.this.destination_id == "existing"
+    error_message = "Existing destination should be reused."
+  }
+  assert {
+    condition     = one(newrelic_notification_channel.this.property).value == var.payload
+    error_message = "Custom payload should be used as is."
+  }
+}
+
+run "webhook_requires_url_or_destination" {
+  command = plan
+  module { source = "./modules/new_relic/webhook_notify_channel" }
+  variables { name = "w" }
+  expect_failures = [newrelic_notification_destination.this]
+}
+
+run "webhook_rejects_bad_url" {
+  command = plan
+  module { source = "./modules/new_relic/webhook_notify_channel" }
+  variables {
+    name        = "w"
+    webhook_url = "http://example.com/hook"
+  }
+  expect_failures = [var.webhook_url]
+}
