@@ -54,6 +54,7 @@ module "not_reporting" {
   account_id  = var.account_id
   policy_id   = var.policy_id
   name        = "${var.name_prefix} - Host not reporting"
+  description = "{{tags.hostname}} stopped reporting to New Relic."
   query       = "SELECT count(*) FROM SystemSample WHERE ${local.where} FACET hostname"
   runbook_url = var.runbook_url
 
